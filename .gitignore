@@ -1,0 +1,7 @@
+venv/
+__pycache__/
+*.pyc
+.env
+trackit.db
+trackit_db
+.DS_Store
