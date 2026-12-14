@@ -1,5 +1,7 @@
 from users import create_user, log_in
 from expenses import add_expense, list_expenses
+from accounts import total_assets
+from currency import supported_currencies 
 
 logged_in_user_id = None
 
@@ -32,7 +34,8 @@ while True:
     else:
         print('1. Add expense')
         print('2. View expense')
-        print('3. Quit')
+        print('3. Show total assets')
+        print('4. Quit')
         choice = input('Choose an option: ')
 
         if choice == '1':
@@ -48,4 +51,11 @@ while True:
             result = list_expenses(account_id)
             print(result)
         elif choice == '3':
+            target_curr = input(f'Enter the type of currency for your account total assets {", ".join(supported_currencies)}:').upper().strip()
+            try: 
+                total = total_assets(logged_in_user_id, target_curr)
+                print(f'{total:.2f} {target_curr}')
+            except ValueError as e:
+                print(e)
+        elif choice == '4':
             break

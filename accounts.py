@@ -1,10 +1,11 @@
 import sqlite3
 from users import get_user
-
+from currency import supported_currencies
+from currency import convert_amount
 
 
 #create account feature in TrackIT
-def create_account(user_id, name, bank, currency):
+def create_account(user_id, name, bank, currency, balance = 0.0):
     connecting = sqlite3.connect('trackit.db')
     cursor = connecting.cursor()
 
@@ -12,6 +13,11 @@ def create_account(user_id, name, bank, currency):
     if user is None:
         connecting.close()
         return 'Invalid User ID.'
+    
+    curr = currency.upper().strip()
+    if curr not in supported_currencies:
+        connecting.close()
+        return f'Invalid currency unit. Please choose from the supported currencies: {", ".join(supported_currencies)}'
 
     #to retrieve if there has been any accounts alr created yet
     #by check the biggest account_id available for the respective user.
@@ -37,8 +43,8 @@ def create_account(user_id, name, bank, currency):
         new_acc_id = f'A{next_num:09d}' #format text presented for the new acc.
 
     cursor.execute("""
-        INSERT INTO Account (account_id, user_id, account_name, bank_name, currency_unit)
-        VALUES(?, ?, ?, ?, ?)""", (new_acc_id, user_id, name, bank, currency)
+        INSERT INTO Account (account_id, user_id, account_name, bank_name, currency_unit, balance)
+        VALUES(?, ?, ?, ?, ?, ?)""", (new_acc_id, user_id, name, bank, curr, balance)
     )
     #insert new row back to the account SQL.
 
@@ -131,3 +137,30 @@ def delete_account(account_id, user_id):
     connecting.commit()
     connecting.close()
     return 'Successfully deleted the account.'
+
+
+
+
+def total_assets(user_id, target_curr):
+    target_curr = target_curr.upper().strip()
+
+    if target_curr not in supported_currencies:
+        raise ValueError(f'Unsupported target currency. Supported currencies are: {", ".join(supported_currencies)}')
+    
+    connecting = sqlite3.connect('trackit.db')
+    cursor = connecting.cursor()
+
+    cursor.execute("""
+        SELECT currency_unit, balance
+        FROM Account
+        WHERE user_id = ?""", (user_id,))
+    
+    user_currencies = cursor.fetchall()
+
+    total = 0.0
+    for curr in user_currencies:
+        converted_balance = convert_amount(curr[1], curr[0], target_curr)
+        total += converted_balance
+
+    connecting.close()
+    return total
