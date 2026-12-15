@@ -2,6 +2,8 @@ from users import create_user, log_in
 from expenses import add_expense, list_expenses
 from accounts import total_assets
 from currency import supported_currencies 
+from budgets import budget_status
+from categories import list_categories
 
 logged_in_user_id = None
 
@@ -35,7 +37,8 @@ while True:
         print('1. Add expense')
         print('2. View expense')
         print('3. Show total assets')
-        print('4. Quit')
+        print('4. Show budget status')
+        print('5. Quit')
         choice = input('Choose an option: ')
 
         if choice == '1':
@@ -58,4 +61,21 @@ while True:
             except ValueError as e:
                 print(e)
         elif choice == '4':
+            categories = list_categories(logged_in_user_id)
+            for cat_id, user_id, name in categories:
+                print(f'Category ID: {cat_id}')
+            
+            category_id = input('Enter your category ID (CATxxxxxxx): ')
+            result = budget_status(logged_in_user_id, category_id)
+
+            if isinstance(result, str): #if the result is a string, it means there was an error or message to display
+                print(result)
+            else:
+                for i in result: #result is a list storing many dictionaries of different budgets
+                    print(f"---Budget Status for Category ID {category_id} by {i['period']} period---")
+                    print(f"Total Budget: {i['budget']}")
+                    print(f"Total Spent: {i['spent']}")
+                    print(f"Remaining Budget: {i['remaining_budget']}")
+                    print(f"Day(s) Left: {i['day_left']}")
+        elif choice == '5':
             break
